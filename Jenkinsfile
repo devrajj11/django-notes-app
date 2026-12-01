@@ -1,29 +1,46 @@
-@Library('Shared')_
+@Library("Shared") _
 pipeline{
-    agent { label 'dev-server'}
-    
+    agent { label 'test' }
     stages{
-        stage("Code clone"){
+        stage('Hello'){
             steps{
-                sh "whoami"
-                clone("https://github.com/devrajj11/django-notes-app.git","main")
+                script{
+                    hello()
+                }
             }
         }
-        stage("Code Build"){
+        stage('Code'){
             steps{
-            dockerbuild("notes-app","latest")
+                script{
+                    clone("https://github.com/devrajj11/django-notes-app.git","main")
+                }
             }
         }
-        stage("Push to DockerHub"){
+        stage('Build'){
             steps{
-                dockerpush("dockerHubCreds","notes-app","latest")
+                script{
+                    docker_build("notes-app","latest","devrajj12")
+                }
             }
         }
-        stage("Deploy"){
+        stage('Test'){
             steps{
-                deploy()
+                echo "Testing code"
             }
         }
-        
+        stage('Push to DockerHub'){
+            steps{
+                script{
+                    docker_push("app", "latest", "devrajj12")
+                }
+            }
+        }
+        stage('Deploy'){
+            steps{
+                script{
+                    docker_compose()
+                }
+            }
+        }
     }
 }
